@@ -5,7 +5,7 @@ updates:
   schedule:
     interval: weekly
     day: wednesday
-    time: 08:45
+    time: '08:45'
     timezone: Etc/UTC
   groups:
     test-tools:
