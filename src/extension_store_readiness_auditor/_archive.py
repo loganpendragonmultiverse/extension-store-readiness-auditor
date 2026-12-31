@@ -63,8 +63,6 @@ def read_member(
     archive: zipfile.ZipFile, member: zipfile.ZipInfo, limit: int, container_limit: int
 ) -> bytes:
     """Keep stdlib local-name/overlap checks; validate raw span, EOF, size and CRC."""
-    with archive.open(member):
-        pass
     source = archive.fp
     if source is None or not 0 <= member.compress_size <= container_limit:
         raise ValueError("ZIP compressed member extent exceeds the container limit")
@@ -75,6 +73,9 @@ def read_member(
     flags, method = struct.unpack_from("<2H", header, 6)
     if flags != member.flag_bits or method != member.compress_type:
         raise ValueError("ZIP local member flags or method differ from the central directory")
+    # Keep the same diagnostic when ZipFile.open also validates the method.
+    with archive.open(member):
+        pass
     name_size, extra_size = struct.unpack_from("<2H", header, 26)
     start = member.header_offset + 30 + name_size + extra_size
     if start < 0 or start + member.compress_size > archive.start_dir:
